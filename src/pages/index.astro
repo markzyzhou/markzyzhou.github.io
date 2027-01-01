@@ -3,7 +3,9 @@ import '@fontsource-variable/archivo/wdth.css';
 import Trace from '../components/Trace.astro';
 import { profile, projects, skills } from '../data/profile';
 
-const icon = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.svg`;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const icon = `${base}/favicon.svg`;
+const photo = `${base}/mark.jpg`;
 ---
 <!doctype html>
 <html lang="en">
@@ -23,8 +25,9 @@ const icon = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.svg`;
     <header>
       <h1>{profile.name}</h1>
       <div class="intro">
-        <p class="headline">{profile.headline}</p>
+        <img class="photo" src={photo} alt={profile.name} width="424" height="424" />
         <div>
+          <p class="headline">{profile.headline}</p>
           <p>{profile.about}</p>
           <ul class="links">
             <li><a href={`mailto:${profile.email}`}>Email me</a></li>
@@ -101,7 +104,8 @@ const icon = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.svg`;
   }
   h2 { margin: 0 0 1.5rem; font-size: 1.75rem; line-height: 1.2; font-weight: 700; font-stretch: 112%; letter-spacing: -0.015em; }
   .intro { display: grid; grid-template-columns: 25rem 1fr; column-gap: 3rem; row-gap: 1.25rem; margin-top: clamp(1.75rem, 4vw, 3rem); }
-  .headline { margin: 0; font-size: 1.75rem; line-height: 1.25; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
+  .photo { display: block; width: 13rem; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 2px; }
+  .intro .headline { margin: 0 0 0.9rem; font-size: 1.75rem; line-height: 1.25; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
   .intro div p { margin: 0.25rem 0 0; max-width: 38rem; }
   .links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; list-style: none; margin: 1.25rem 0 0; padding: 0; font-weight: 600; }
   section { margin-top: clamp(3.5rem, 8vw, 6rem); }
@@ -117,6 +121,7 @@ const icon = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.svg`;
   footer { margin-top: clamp(3rem, 7vw, 5rem); padding-top: 1.5rem; border-top: 1px solid var(--line); font-size: 1.125rem; }
   footer p { margin: 0; overflow-wrap: anywhere; }
   @media (max-width: 60rem) {
+    .photo { width: 8.5rem; }
     .intro, article, dl div { grid-template-columns: 1fr; }
   }
   @media print {

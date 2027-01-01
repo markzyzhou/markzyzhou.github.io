@@ -1,4 +1,5 @@
-// All the text on the site lives in this file.
+// All the English text on the site. The Chinese version is in profile.zh.ts:
+// when you change one, change the other.
 
 export const profile = {
   name: 'Mark Zhou',
@@ -118,3 +119,12 @@ export const skills = [
   { label: 'Tools', text: 'Python, Linux, shell' },
   { label: 'Languages', text: 'English (fluent), Chinese (native)' },
 ];
+
+export const ui = {
+  experience: 'Experience and education',
+  projects: 'Earlier projects',
+  skills: 'Skills and languages',
+  email: 'Email me',
+  contactBefore: 'To talk about a role or a project, write to ',
+  contactAfter: '.',
+};

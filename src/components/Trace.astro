@@ -1,6 +1,9 @@
 ---
 // Career drawn like a distributed trace: one span per role, on a shared time axis.
-import { roles } from '../data/profile';
+import type { Role } from '../data/profile';
+
+const { roles, lang } = Astro.props as { roles: Role[]; lang: 'en' | 'zh' };
+const t = lang === 'zh' ? { to: ' 至 ', now: ' 至今', comma: '，' } : { to: ' to ', now: ' to now', comma: ', ' };
 
 const months = (ym: string) => {
   const [y, m] = ym.split('-').map(Number);
@@ -12,7 +15,7 @@ const axisEnd = now.getFullYear() * 12 + now.getMonth() + 1;
 const pct = (m: number) => ((m - axisStart) / (axisEnd - axisStart)) * 100;
 
 const label = (ym: string) =>
-  new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5) - 1)).toLocaleDateString('en-IE', {
+  new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5) - 1)).toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-IE', {
     month: 'short', year: 'numeric', timeZone: 'UTC',
   });
 
@@ -29,7 +32,7 @@ const spans = roles.map((r) => {
 <div class="trace">
   <div class="axis" aria-hidden="true">
     <div class="scale">
-      {ticks.map((t) => <span style={`left:${t.left}%`}>{t.year}</span>)}
+      {ticks.map((k) => <span style={`left:${k.left}%`}>{k.year}</span>)}
     </div>
   </div>
   <ol>
@@ -37,15 +40,14 @@ const spans = roles.map((r) => {
       <li>
         <div class="info">
           <h3>{s.title}</h3>
-          <p class="where">{[s.org, s.place].filter(Boolean).join(", ")}</p>
+          <p class="where">{[s.org, s.place].filter(Boolean).join(t.comma)}</p>
           <p class="when">
-            <time datetime={s.start}>{label(s.start)}</time> to{' '}
-            {s.end ? <time datetime={s.end}>{label(s.end)}</time> : 'now'}
+            <time datetime={s.start}>{label(s.start)}</time>{s.end ? <Fragment>{t.to}<time datetime={s.end}>{label(s.end)}</time></Fragment> : t.now}
           </p>
           {s.text && <p class="text">{s.text}</p>}
         </div>
         <div class="lane" aria-hidden="true">
-          {ticks.map((t) => <i style={`left:${t.left}%`} />)}
+          {ticks.map((k) => <i style={`left:${k.left}%`} />)}
           <b class:list={[s.kind, { open: !s.end }]} style={`left:${s.left}%;width:${s.width}%`} />
         </div>
       </li>

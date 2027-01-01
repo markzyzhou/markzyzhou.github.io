@@ -1,0 +1,87 @@
+---
+// Career drawn like a distributed trace: one span per role, on a shared time axis.
+import { roles } from '../data/profile';
+
+const months = (ym: string) => {
+  const [y, m] = ym.split('-').map(Number);
+  return y * 12 + m - 1;
+};
+const now = new Date();
+const axisStart = Math.min(...roles.map((r) => months(r.start)));
+const axisEnd = now.getFullYear() * 12 + now.getMonth() + 1;
+const pct = (m: number) => ((m - axisStart) / (axisEnd - axisStart)) * 100;
+
+const label = (ym: string) =>
+  new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5) - 1)).toLocaleDateString('en-IE', {
+    month: 'short', year: 'numeric', timeZone: 'UTC',
+  });
+
+const ticks: { year: number; left: number }[] = [];
+for (let y = Math.ceil(axisStart / 12); y * 12 < axisEnd - 6; y++) {
+  if (y % 2 === 0) ticks.push({ year: y, left: pct(y * 12) });
+}
+const spans = roles.map((r) => {
+  const left = pct(months(r.start));
+  const right = r.end ? pct(months(r.end) + 1) : 100;
+  return { ...r, left, width: Math.min(right, 100) - left };
+});
+---
+<div class="trace">
+  <div class="axis" aria-hidden="true">
+    <div class="scale">
+      {ticks.map((t) => <span style={`left:${t.left}%`}>{t.year}</span>)}
+    </div>
+  </div>
+  <ol>
+    {spans.map((s) => (
+      <li>
+        <div class="info">
+          <h3>{s.title}</h3>
+          <p class="where">{[s.org, s.place].filter(Boolean).join(", ")}</p>
+          <p class="when">
+            <time datetime={s.start}>{label(s.start)}</time> to{' '}
+            {s.end ? <time datetime={s.end}>{label(s.end)}</time> : 'now'}
+          </p>
+          {s.text && <p class="text">{s.text}</p>}
+        </div>
+        <div class="lane" aria-hidden="true">
+          {ticks.map((t) => <i style={`left:${t.left}%`} />)}
+          <b class:list={[s.kind, { open: !s.end }]} style={`left:${s.left}%;width:${s.width}%`} />
+        </div>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<style>
+  .trace { --info: 25rem; --gap: 3rem; }
+  ol { list-style: none; margin: 0; padding: 0; }
+  .axis, li { display: grid; grid-template-columns: var(--info) 1fr; column-gap: var(--gap); }
+  .scale { grid-column: 2; position: relative; height: 2rem; }
+  .scale span {
+    position: absolute; transform: translateX(-50%);
+    font-size: 0.875rem; color: var(--soft); font-variant-numeric: tabular-nums;
+  }
+  li { border-top: 1px solid var(--line); }
+  .info { padding: 1.25rem 0 1.5rem; }
+  h3 { margin: 0; font-size: 1.125rem; font-weight: 650; line-height: 1.3; }
+  .info p { margin: 0.2rem 0 0; }
+  .when { color: var(--soft); font-variant-numeric: tabular-nums; }
+  .info .text { margin-top: 0.75rem; }
+  .lane { position: relative; }
+  .lane i { position: absolute; inset-block: 0; width: 1px; background: var(--line); }
+  .lane b { position: absolute; top: 1.3rem; height: 1.5rem; border-radius: 2px; }
+  .tiktok { background: var(--blue); }
+  .huawei { background: var(--plum); }
+  .study { background: var(--steel); }
+  /* The current role has no end, so its span has a point instead of an edge. */
+  .open { clip-path: polygon(0 0, calc(100% - 0.6rem) 0, 100% 50%, calc(100% - 0.6rem) 100%, 0 100%); }
+
+  @media (max-width: 60rem) {
+    .axis, li { grid-template-columns: 1fr; }
+    .scale { grid-column: 1; }
+    .lane { order: -1; height: 2rem; }
+    .lane b { top: 0.85rem; height: 1rem; }
+    .info { padding-top: 0.6rem; }
+  }
+</style>
